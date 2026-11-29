@@ -13,6 +13,7 @@ import {
   BarChart3,
   Settings,
   ShieldCheck,
+  Crown,
   type LucideIcon,
 } from "lucide-react";
 import { canManage, type Role } from "@/lib/types";
@@ -29,6 +30,7 @@ const NAV: NavItem[] = [
   { href: "/admin/testimonials", label: "เสียงลูกค้า", icon: MessageSquareQuote },
   { href: "/admin/inquiries", label: "ข้อความติดต่อ", icon: Inbox, badge: "unread" },
   { href: "/admin/analytics", label: "สถิติเข้าชม", icon: BarChart3 },
+  { href: "/admin/vote", label: "โหวต Miss Grand", icon: Crown },
   { href: "/admin/settings", label: "ตั้งค่าเว็บไซต์", icon: Settings, manageOnly: true },
   { href: "/admin/admins", label: "ผู้ดูแลระบบ", icon: ShieldCheck, manageOnly: true },
 ];
