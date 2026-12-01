@@ -1,6 +1,8 @@
 "use server";
 
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 export type ContactState = {
   ok: boolean;
@@ -15,6 +17,12 @@ function str(v: FormDataEntryValue | null, max: number): string {
 export async function submitInquiry(_prev: ContactState, formData: FormData): Promise<ContactState> {
   // honeypot — บอตมักกรอกช่องที่ซ่อนไว้
   if (str(formData.get("website"), 100)) return { ok: true };
+
+  // จำกัด 5 ครั้ง / 10 นาที ต่อ IP
+  const ip = clientIp(await headers());
+  if (!rateLimit(`contact:${ip}`, 5, 10 * 60 * 1000)) {
+    return { ok: false, error: "ส่งข้อความถี่เกินไป กรุณารอสักครู่แล้วลองใหม่ หรือติดต่อเราทางโทรศัพท์/LINE" };
+  }
 
   const name = str(formData.get("name"), 200);
   const phone = str(formData.get("phone"), 50);

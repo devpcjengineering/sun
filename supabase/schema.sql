@@ -25,10 +25,12 @@ stable
 security definer
 set search_path = public
 as $$
-  select exists (
-    select 1 from public.admins
-    where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
-  );
+  -- ผู้ดูแลต้องล็อกอินผ่าน Google เท่านั้น (อีเมลยืนยันแล้ว) — บัญชีอีเมล/รหัสผ่านที่ใช้อีเมลเดียวกันจะไม่ได้สิทธิ์
+  select coalesce(auth.jwt() -> 'app_metadata' ->> 'provider', '') = 'google'
+     and exists (
+       select 1 from public.admins
+       where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+     );
 $$;
 
 -- ตำแหน่งของผู้ใช้ที่ล็อกอินอยู่ (null ถ้าไม่ใช่ผู้ดูแล)
@@ -40,7 +42,8 @@ security definer
 set search_path = public
 as $$
   select role from public.admins
-  where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  where coalesce(auth.jwt() -> 'app_metadata' ->> 'provider', '') = 'google'
+    and lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
   limit 1;
 $$;
 

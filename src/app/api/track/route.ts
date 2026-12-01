@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { classifySource, deviceOf, isBot } from "@/lib/analytics";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 // รับ beacon จาก <TrackPageView> แล้วบันทึกลง page_views
 // ไม่เก็บ IP ตรง ๆ — เก็บเป็น hash รายวัน (ip + ua + วันที่ + salt) เพื่อนับผู้เข้าชมไม่ซ้ำ
@@ -28,7 +29,10 @@ export async function POST(request: Request) {
 
   const ua = request.headers.get("user-agent");
   if (isBot(ua)) return OK;
+  // จำกัด 60 ครั้ง / นาที ต่อ IP กันยิงรัวจนตาราง page_views บวม
+  if (!rateLimit(`track:${clientIp(request.headers)}`, 60, 60 * 1000)) return OK;
 
+  if (Number(request.headers.get("content-length") ?? 0) > 4096) return OK;
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;

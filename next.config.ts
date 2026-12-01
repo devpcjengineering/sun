@@ -1,11 +1,12 @@
 import type { NextConfig } from "next";
 
-// Security headers ทุกหน้า — CSP แบบไม่จำกัดสคริปต์ (กันไม่ให้ GA/Cloudinary/Supabase พัง)
+// Security headers ทุกหน้า — CSP จำกัดสคริปต์ให้มาจากเว็บเราเท่านั้น (ไม่มีสคริปต์ภายนอก; inline ของ Next ยังต้องใช้)
 // แต่กันการฝังเว็บใน iframe ของเว็บอื่น (clickjacking), <base> injection และ plugin/object
 const securityHeaders = [
   {
     key: "Content-Security-Policy",
-    value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests",
+    value:
+      "script-src 'self' 'unsafe-inline' https://vercel.live https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests",
   },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "X-Content-Type-Options", value: "nosniff" },
